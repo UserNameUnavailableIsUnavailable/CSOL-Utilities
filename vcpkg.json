@@ -5,6 +5,7 @@
     "gtest",
     "fmt",
     "spdlog",
-    "minhook"
+    "minhook",
+    "grpc"
   ]
 }

@@ -3,23 +3,34 @@ include("${CMAKE_SOURCE_DIR}/cmake/lua.cmake")
 add_library(
     lghubex_app_impl
     STATIC
-    source/app/pch.cpp
-    source/app/injector.cpp
+    app/pch.cpp
+    app/injector.cpp
 )
 
 add_library(
     lghubex_dll_impl
     STATIC
-    source/dll/pattern.c
-    source/dll/hook.c
-    source/dll/features.c
-    source/dll/storage.cpp
+    dll/pattern.c
+    dll/hook.c
+    dll/features.c
+    dll/storage.cpp
 )
 
 add_executable(
     lghubex_app
-    source/app/app.cpp
+    app/app.cpp
 )
+
+# add the .rc file for non-Debug configurations
+target_sources(lghubex_app PRIVATE
+    $<$<NOT:$<CONFIG:Debug>>:lghubex.rc>
+)
+
+# disable the automatic manifest for non-Debug configurations
+target_link_options(lghubex_app PRIVATE
+    $<$<NOT:$<CONFIG:Debug>>:/MANIFEST:NO>
+)
+
 target_link_libraries(
     lghubex_app
     PRIVATE
@@ -29,7 +40,7 @@ target_link_libraries(
 add_library(
     lghubex_dll
     SHARED
-    source/dll/dll.c
+    dll/dll.c
 )
 
 target_link_libraries(
@@ -46,7 +57,7 @@ find_package(Lua CONFIG REQUIRED)
 target_precompile_headers(
     lghubex_app_impl
     PRIVATE
-    source/app/pch.hpp
+    app/pch.hpp
 )
 
 target_precompile_headers(

@@ -22,7 +22,6 @@ set(CMAKE_C_STANDARD 23)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-
 # Check MSVC
 if(MSVC)
     add_compile_options(/utf-8 /W4 /permissive-)
@@ -38,7 +37,6 @@ include_directories(
 )
 
 add_subdirectory(utilities)
-# add_subdirectory(controller)
 add_subdirectory(lghubex)
 add_subdirectory(executor)
 enable_testing()

@@ -21,46 +21,6 @@
         "VCPKG_INSTALLED_DIR": "${sourceDir}/vcpkg_installed",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
-    },
-    {
-      "name": "Debug",
-      "inherits": "Base",
-      "displayName": "Debug",
-      "description": "Debug configuration",
-      "binaryDir": "${sourceDir}/build",
-      "cacheVariables": {
-        "CMAKE_CONFIGURATION_TYPES": "Debug"
-      }
-    },
-    {
-      "name": "Release",
-      "inherits": "Base",
-      "displayName": "Release",
-      "description": "Release configuration",
-      "binaryDir": "${sourceDir}/build",
-      "cacheVariables": {
-        "CMAKE_CONFIGURATION_TYPES": "Release"
-      }
-    },
-    {
-      "name": "RelWithDebInfo",
-      "inherits": "Base",
-      "displayName": "RelWithDebInfo",
-      "description": "RelWithDebInfo configuration",
-      "binaryDir": "${sourceDir}/build",
-      "cacheVariables": {
-        "CMAKE_CONFIGURATION_TYPES": "RelWithDebInfo"
-      }
-    },
-    {
-      "name": "MinSizeRel",
-      "inherits": "Base",
-      "displayName": "MinSizeRel",
-      "description": "MinSizeRel configuration",
-      "binaryDir": "${sourceDir}/build",
-      "cacheVariables": {
-        "CMAKE_CONFIGURATION_TYPES": "MinSizeRel"
-      }
     }
   ]
 }

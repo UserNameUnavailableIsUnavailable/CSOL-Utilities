@@ -1,8 +1,8 @@
-local Native = require "executor.core.Native"
-local Runtime  = require "executor.core.Runtime"
-local Async    = require "executor.core.Async"
-
 local Mouse = {}
+
+local Native = require("executor.core.Native")
+local Runtime  = require("executor.core.Runtime")
+local Async    = require("executor.core.Async")
 
 Mouse = {
     LEFT = 1,
