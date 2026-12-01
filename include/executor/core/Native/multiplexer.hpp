@@ -1,7 +1,5 @@
 #pragma once
 
-#include <Windows.h>
-
 #include <cstdint>
 #include <unordered_set>
 #include <vector>
@@ -17,9 +15,9 @@ class Multiplexer {
   void AddChannel(Channel* channel);
   void DeleteChannel(Channel* channel);
   std::vector<std::int64_t> Wait(std::int32_t timeout);
-  HANDLE GetHandle() const;
+  std::uintptr_t GetHandle() const;
 
  private:
-  HANDLE port_ = nullptr;
+  std::uintptr_t port_;
   std::unordered_set<Channel*> channels_;
 };

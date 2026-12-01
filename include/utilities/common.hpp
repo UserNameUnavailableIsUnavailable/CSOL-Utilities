@@ -1,3 +1,5 @@
+#pragma once
+
 namespace utilities {
 template <typename E>
 requires (sizeof(E) == sizeof(int))

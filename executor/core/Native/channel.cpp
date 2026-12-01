@@ -8,7 +8,7 @@ Channel::Channel(ChannelType type) : type_(type) {}
 TimerChannel::TimerChannel(Multiplexer& multiplexer)
     : Channel(ChannelType::kTimer),
       multiplexer_(multiplexer),
-      timer_(multiplexer.GetHandle(), reinterpret_cast<ULONG_PTR>(this)) {
+      timer_(multiplexer.GetHandle(), reinterpret_cast<std::uintptr_t>(this)) {
   multiplexer_.AddChannel(this);
 }
 
@@ -38,9 +38,8 @@ void TimerChannel::Sleep(std::int64_t task_id,
   timer_.Arm(tasks_.top().due);
 }
 
-std::vector<std::int64_t> TimerChannel::Complete() {
+void TimerChannel::Complete(std::vector<std::int64_t>& ready) {
   timer_.CheckError();
-  std::vector<std::int64_t> ready;
   const auto now = std::chrono::steady_clock::now();
   while (!tasks_.empty() && tasks_.top().due <= now) {
     ready.push_back(tasks_.top().task_id);
@@ -50,7 +49,6 @@ std::vector<std::int64_t> TimerChannel::Complete() {
   if (!tasks_.empty()) {
     timer_.Arm(tasks_.top().due);
   }
-  return ready;
 }
 
 bool TimerChannel::IsPending() const { return !tasks_.empty(); }

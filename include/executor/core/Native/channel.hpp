@@ -11,15 +11,15 @@ class Multiplexer;
 
 class Channel {
  public:
-  explicit Channel(ChannelType type);
   virtual ~Channel() = default;
   Channel(const Channel&) = delete;
   Channel& operator=(const Channel&) = delete;
-  virtual std::vector<std::int64_t> Complete() = 0;
-  virtual bool IsPending() const = 0;
-  virtual void CheckError() const = 0;
+  ChannelType type() const noexcept {
+    return type_;
+  }
 
  protected:
+  explicit Channel(ChannelType type);
   const ChannelType type_;
 };
 
@@ -28,9 +28,9 @@ class TimerChannel final : public Channel {
   explicit TimerChannel(Multiplexer& multiplexer);
   ~TimerChannel() override;
   void Sleep(std::int64_t task_id, std::chrono::milliseconds delay);
-  std::vector<std::int64_t> Complete() override;
-  bool IsPending() const override;
-  void CheckError() const override;
+  void Complete(std::vector<std::int64_t>& ready);
+  bool IsPending() const;
+  void CheckError() const;
 
  private:
   struct Entry {

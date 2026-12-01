@@ -10,7 +10,7 @@ Task.State = {
     kSuspended = 6,
 }
 
-Task._id = 0
+Task._id = 0 -- each task is assigned a unique id
 Task._state = Task.State.kReady
 Task._coroutine = nil
 Task._waiters = {}
@@ -19,6 +19,20 @@ Task._scheduled = false
 Task._started = false
 Task._result = { n = 0 }
 Task._error = nil
+
+---@class executor.core.Task.Parameters
+---@field kind string
+Task.Parameters = {}
+
+---@class executor.core.Task.SleepParameters
+---@field kind string
+---@field delay integer
+Task.SleepParameters = {}
+
+---@class executor.core.Task.AwaitParameters
+---@field kind string
+---@field task executor.core.Task
+Task.AwaitParameters = {}
 
 local counter = 0
 
@@ -50,7 +64,7 @@ end
 function Task:await()
     if not self:is_done() then
         local Scheduler = require("executor.core.Scheduler")
-        local caller = Scheduler.get_running()
+        local caller = Scheduler.get_running() -- caller task depends on callee task
         assert(caller and coroutine.running() == caller._coroutine,
             "Task:Await must run inside a scheduled task")
         local dependency = self
@@ -66,7 +80,10 @@ function Task:await()
         if not self._started then
             Scheduler.submit(self:get_id())
         end
-        coroutine.yield({ kind = "await", task = self })
+        -- returns to the scheduler
+        coroutine.yield(
+            { kind = "await", task = self } --[[@as executor.core.Task.AwaitParameters]]
+        )
         caller._dependency = nil
         assert(self:is_done(), "awaited task resumed before completion")
     end

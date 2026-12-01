@@ -7,9 +7,13 @@ local suspended = {}
 local tasks = {}
 local ready = {}
 local queued = {}
+
+---@type (executor.core.Task)?
 local current = nil
 local running = false
 
+---Get running task.
+---@return (executor.core.Task)?
 function Scheduler.get_running()
     return current
 end
@@ -101,11 +105,26 @@ function Scheduler.shutdown()
     end
 end
 
-local function runBatch()
+---Resume a coroutine.
+---@param co thread
+---@return boolean
+---@return executor.core.Task.Parameters
+local function co_resume(co)
+    return coroutine.resume(co)
+end
+
+local function run_batch()
     if not Scheduler.has_pending() then
         return false
     end
-    local completions = Native.Runtime_poll(#ready == 0 and -1 or 0)
+
+    local timeout = -1
+    -- poll once and return immediately if any tasks are ready
+    if #ready ~= 0 then
+        timeout = 0
+    end
+    local completions = Native.Runtime_poll(timeout)
+
     for _, id in ipairs(completions) do
         local task = suspended[id]
         assert(task and task._waiting_io, "completion for a task without pending I/O")
@@ -123,26 +142,27 @@ local function runBatch()
         current = task
         task._started = true
         task._state = Task.State.kRunning
-        local result = table.pack(coroutine.resume(task._coroutine))
+        local ok, result = co_resume(task._coroutine)
         current = nil
-        if not result[1] then
-            local message = debug.traceback(task._coroutine, tostring(result[2]))
+        if not ok then -- error
+            local message = debug.traceback(task._coroutine, tostring(result))
             fail(task, message, failures)
-        elseif coroutine.status(task._coroutine) == "dead" then
-            finish(task, true, table.pack(table.unpack(result, 2, result.n)))
-        else
+        elseif coroutine.status(task._coroutine) == "dead" then -- completion
+            finish(task, true, result)
+        else -- suspension
             task._state = Task.State.kSuspended
-            local request = result[2]
-            if result.n ~= 2 or type(request) ~= "table" then
-                fail(task, "tasks must yield through Await or Runtime.Sleep", failures)
-            elseif request.kind == "sleep" then
-                local registered, message = pcall(Native.Runtime_sleep, id, request.delay)
+            if "sleep" == result.kind then
+                local params = result --[[@as executor.core.Task.SleepParameters]]
+                local registered, message = pcall(Native.Runtime_sleep, id, params.delay)
                 if registered then
                     task._waiting_io = true
                 else
                     fail(task, message, failures)
                 end
-            elseif request.kind ~= "await" or task._dependency ~= request.task then
+            elseif "await" == result.kind then
+                local params = result --[[@as executor.core.Task.AwaitParameters]]
+                assert(params.task == task._dependency)
+            else
                 fail(task, "unsupported task yield", failures)
             end
         end
@@ -158,7 +178,7 @@ end
 function Scheduler.run()
     assert(not running, "Scheduler.Run is not reentrant")
     running = true
-    local ok, result = xpcall(runBatch, debug.traceback)
+    local ok, result = xpcall(run_batch, debug.traceback)
     current = nil
     running = false
     if not ok then

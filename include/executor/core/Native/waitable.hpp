@@ -1,9 +1,8 @@
 #pragma once
 
-#include <Windows.h>
-
-#include <atomic>
 #include <chrono>
+#include <cstdint>
+#include <memory>
 
 class Waitable {
  public:
@@ -14,7 +13,7 @@ class Waitable {
 
 class Timer final : public Waitable {
  public:
-  Timer(HANDLE port, ULONG_PTR key);
+  Timer(std::uintptr_t port, std::uintptr_t key);
   ~Timer() override;
   Timer(const Timer&) = delete;
   Timer& operator=(const Timer&) = delete;
@@ -23,10 +22,6 @@ class Timer final : public Waitable {
   void CheckError() const;
 
  private:
-  static void CALLBACK Complete(PTP_CALLBACK_INSTANCE instance, void* context,
-                                PTP_TIMER timer);
-  HANDLE port_;
-  ULONG_PTR key_;
-  PTP_TIMER timer_ = nullptr;
-  std::atomic<DWORD> error_{ERROR_SUCCESS};
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
 };

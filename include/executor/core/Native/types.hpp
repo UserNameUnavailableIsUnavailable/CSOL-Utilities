@@ -2,4 +2,6 @@
 
 enum class ChannelType {
     kTimer,
+    kReadPipe,
+    kWritePipe,
 };
